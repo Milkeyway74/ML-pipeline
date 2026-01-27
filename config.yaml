@@ -1,0 +1,38 @@
+data:
+  raw_path: data/raw/fraud_detection.csv
+  processed_path: data/processed/
+  train_path: data/processed/train.csv
+  test_path: data/processed/test.csv
+  features_path: data/processed/features.csv
+
+model:
+  model_path: models/
+  model_name: fraud_detector
+  random_state: 42
+  test_size: 0.2
+  validation_size: 0.1
+  target_column: "Class"  # 0=не мошенничество, 1=мошенничество
+
+features:
+  numerical: ["V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10",
+              "V11", "V12", "V13", "V14", "V15", "V16", "V17", "V18", "V19", "V20",
+              "V21", "V22", "V23", "V24", "V25", "V26", "V27", "V28", "Amount"]
+  categorical: []
+  time_columns: ["Time"]
+
+imbalance:
+  technique: "smote"  # "undersampling", "oversampling", "smote", "adasyn", "class_weight"
+  sampling_strategy: 0.0017
+
+mlflow:
+  tracking_uri: mlruns/
+  experiment_name: fraud_detection
+  threshold_metric: "f1"
+
+evaluation:
+  primary_metric: "roc_auc"
+  secondary_metrics: ["precision", "recall", "f1", "average_precision"]
+  threshold: 0.5
+  cost_matrix:
+    fp_cost: 1    # стоимость false positive (ложное обвинение)
+    fn_cost: 10   # стоимость false negative (пропущенное мошенничество)
