@@ -1,0 +1,15 @@
+artifact_uri: /Users/zenecka/Desktop/УрФУ/projects/ML-pipeline/mlruns/739639526118663903/8e80e511f33e4bc0b17412a767a357c4/artifacts
+end_time: 1769583646915
+entry_point_name: ''
+experiment_id: '739639526118663903'
+lifecycle_stage: active
+run_id: 8e80e511f33e4bc0b17412a767a357c4
+run_name: logistic_regression_class_weight
+run_uuid: 8e80e511f33e4bc0b17412a767a357c4
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1769583644256
+status: 3
+tags: []
+user_id: zenecka

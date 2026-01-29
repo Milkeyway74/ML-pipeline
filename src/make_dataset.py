@@ -64,6 +64,9 @@ def explore_data(df, class_counts=None):
     # 2. Проверка на дубликаты
     duplicates = df.duplicated().sum()
     logger.info(f"Дубликатов: {duplicates}")
+    if duplicates > 0:
+        df = df.drop_duplicates()
+        logger.info(f"Новый размер датасета: {len(df)}")
 
     # 3. Анализ Amount и Time
     logger.info("\nСтатистика Amount:")
@@ -95,7 +98,7 @@ def handle_imbalance_split(df, config, params):
     """Разделение данных с учетом дисбаланса"""
 
     # Сначала отделяем тестовую выборку (сохраняем распределение)
-    stratify = df["Class"] if params["prepare"]["stratify"] else None
+    stratify = df["Class"] if params.get("stratify", True) else None
 
     # Train+Val / Test split
     train_val_df, test_df = train_test_split(
@@ -112,7 +115,7 @@ def handle_imbalance_split(df, config, params):
         train_val_df,
         test_size=val_size / (1 - config["model"]["test_size"]),  # Относительный размер
         random_state=config["model"]["random_state"],
-        stratify=train_val_df["Class"] if params["prepare"]["stratify"] else None,
+        stratify=train_val_df["Class"] if params.get("stratify", True) else None,
         shuffle=True,
     )
 

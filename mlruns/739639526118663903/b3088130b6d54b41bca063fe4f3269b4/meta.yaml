@@ -1,0 +1,15 @@
+artifact_uri: /Users/zenecka/Desktop/УрФУ/projects/ML-pipeline/mlruns/739639526118663903/b3088130b6d54b41bca063fe4f3269b4/artifacts
+end_time: 1769527839846
+entry_point_name: ''
+experiment_id: '739639526118663903'
+lifecycle_stage: active
+run_id: b3088130b6d54b41bca063fe4f3269b4
+run_name: random_forest_class_weight
+run_uuid: b3088130b6d54b41bca063fe4f3269b4
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1769527834804
+status: 3
+tags: []
+user_id: zenecka

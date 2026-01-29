@@ -3,6 +3,7 @@
 """
 import json
 import logging
+from datetime import datetime
 from pathlib import Path
 
 import joblib
@@ -21,6 +22,42 @@ from sklearn.metrics import (
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+
+def convert_numpy_types(obj):
+    """
+    Рекурсивно преобразует numpy типы в стандартные Python типы
+    для корректной JSON сериализации
+    """
+    if isinstance(obj, dict):
+        return {k: convert_numpy_types(v) for k, v in obj.items()}
+    elif isinstance(obj, list):
+        return [convert_numpy_types(item) for item in obj]
+    elif isinstance(obj, tuple):
+        return tuple(convert_numpy_types(item) for item in obj)
+    elif isinstance(obj, (np.integer, np.int64, np.int32, np.int16, np.int8, np.uint8, np.uint16, np.uint32, np.uint64)):
+        return int(obj)
+    elif isinstance(obj, (np.floating, np.float64, np.float32, np.float16)):
+        return float(obj)
+    elif isinstance(obj, np.ndarray):
+        return obj.tolist()
+    elif isinstance(obj, np.bool_):
+        return bool(obj)
+    elif isinstance(obj, pd.Timestamp):
+        return obj.isoformat()
+    elif isinstance(obj, pd.DataFrame):
+        return obj.to_dict(orient="records")
+    elif isinstance(obj, pd.Series):
+        return obj.to_dict()
+    elif hasattr(obj, "item"):  # Для скалярных numpy типов
+        try:
+            return obj.item()
+        except Exception:
+            return str(obj)
+    elif isinstance(obj, (str, int, float, bool)) or obj is None:
+        return obj
+    else:
+        return str(obj)  # Для других типов возвращаем строковое представление
 
 
 class FraudDetectionEvaluator:
@@ -278,42 +315,61 @@ class FraudDetectionEvaluator:
         report = {
             "executive_summary": {
                 "model_name": model_info["model_name"],
-                "deployment_status": "READY" if metrics["roc_auc"] > 0.95 else "REVIEW_NEEDED",
-                "key_metric": metrics["roc_auc"],
+                "deployment_status": "READY" if metrics.get("roc_auc", 0) > 0.95 else "REVIEW_NEEDED",
+                "key_metric": float(metrics.get("roc_auc", 0)),
                 "business_impact": f"${metrics['cost_analysis']['total_cost']:,.2f}",
                 "recommendation": self._get_recommendation(metrics),
             },
             "performance_metrics": {
-                "roc_auc": metrics.get("roc_auc", 0),
-                "average_precision": metrics.get("average_precision", 0),
-                "precision": metrics["rates"]["precision"],
-                "recall": metrics["rates"]["recall"],
-                "f1_score": 2
-                * (metrics["rates"]["precision"] * metrics["rates"]["recall"])
-                / (metrics["rates"]["precision"] + metrics["rates"]["recall"])
-                if (metrics["rates"]["precision"] + metrics["rates"]["recall"]) > 0
-                else 0,
+                "roc_auc": float(metrics.get("roc_auc", 0)),
+                "average_precision": float(metrics.get("average_precision", 0)),
+                "precision": float(metrics["rates"]["precision"]),
+                "recall": float(metrics["rates"]["recall"]),
+                "f1_score": float(
+                    2
+                    * (metrics["rates"]["precision"] * metrics["rates"]["recall"])
+                    / (metrics["rates"]["precision"] + metrics["rates"]["recall"])
+                    if (metrics["rates"]["precision"] + metrics["rates"]["recall"]) > 0
+                    else 0
+                ),
             },
             "business_metrics": {
-                "fraud_capture_rate": metrics["business_impact"]["fraud_capture_rate"],
-                "false_alarm_rate": metrics["business_impact"]["false_alarm_rate"],
-                "frauds_caught": metrics["business_impact"]["frauds_caught"],
-                "frauds_missed": metrics["business_impact"]["frauds_missed"],
-                "false_alarms": metrics["business_impact"]["false_alarms"],
-                "total_transactions": len(y_true) if "y_true" in locals() else "N/A",
+                "fraud_capture_rate": float(metrics["business_impact"]["fraud_capture_rate"]),
+                "false_alarm_rate": float(metrics["business_impact"]["false_alarm_rate"]),
+                "frauds_caught": int(metrics["business_impact"]["frauds_caught"]),
+                "frauds_missed": int(metrics["business_impact"]["frauds_missed"]),
+                "false_alarms": int(metrics["business_impact"]["false_alarms"]),
+                "total_transactions": int(len(y_true)) if y_true is not None else 0,
             },
-            "cost_analysis": metrics["cost_analysis"],
+            "cost_analysis": {
+                "fn_cost_per_case": float(metrics["cost_analysis"]["fn_cost_per_case"]),
+                "fp_cost_per_case": float(metrics["cost_analysis"]["fp_cost_per_case"]),
+                "total_fn_cost": float(metrics["cost_analysis"]["total_fn_cost"]),
+                "total_fp_cost": float(metrics["cost_analysis"]["total_fp_cost"]),
+                "total_cost": float(metrics["cost_analysis"]["total_cost"]),
+                "cost_per_transaction": float(metrics["cost_analysis"]["cost_per_transaction"]),
+            },
             "threshold_analysis": {
-                "current_threshold": threshold,
-                "cost_optimal_threshold": self.find_cost_optimal_threshold(y_true, y_prob)[0] if "y_prob" in locals() else "N/A",
+                "current_threshold": float(threshold),
+                "cost_optimal_threshold": float(self.find_cost_optimal_threshold(y_true, y_prob)[0]) if y_prob is not None else 0.0,
                 "suggested_action": self._get_threshold_action(metrics, threshold),
             },
-            "model_configuration": model_info,
+            "model_configuration": {
+                "model_name": str(model_info["model_name"]),
+                "technique": str(model_info.get("technique", "unknown")),
+                "optimal_threshold": float(model_info.get("optimal_threshold", 0.0)),
+            },
+            "timestamp": datetime.now().isoformat(),
         }
+
+        # Преобразуем все numpy типы в стандартные Python типы
+        report = convert_numpy_types(report)
 
         # Сохраняем JSON отчет
         with open("evaluation/business_report.json", "w") as f:
-            json.dump(report, f, indent=2)
+            json.dump(report, f, indent=2, ensure_ascii=False)
+
+        logger.info("✅ JSON отчет сохранен: evaluation/business_report.json")
 
         # Генерируем Markdown отчет
         self._generate_markdown_report(report)
@@ -323,11 +379,12 @@ class FraudDetectionEvaluator:
     def _get_recommendation(self, metrics):
         """Получение рекомендации на основе метрик"""
 
-        if metrics["roc_auc"] >= 0.98:
+        roc_auc = metrics.get("roc_auc", 0)
+        if roc_auc >= 0.98:
             return "Модель отличного качества. Рекомендуется к немедленному внедрению."
-        elif metrics["roc_auc"] >= 0.95:
+        elif roc_auc >= 0.95:
             return "Модель хорошего качества. Рекомендуется к внедрению с мониторингом."
-        elif metrics["roc_auc"] >= 0.90:
+        elif roc_auc >= 0.90:
             return "Модель приемлемого качества. Требуется доработка и тестирование."
         else:
             return "Модель требует значительного улучшения. Не рекомендуется к внедрению."
@@ -378,8 +435,8 @@ class FraudDetectionEvaluator:
 ## Cost Analysis
 | Cost Type | Amount |
 |-----------|--------|
-| False Positive Cost (per case) | ${report['cost_analysis']['fp_cost_per_case']} |
-| False Negative Cost (per case) | ${report['cost_analysis']['fn_cost_per_case']} |
+| False Positive Cost (per case) | ${report['cost_analysis']['fp_cost_per_case']:,.2f} |
+| False Negative Cost (per case) | ${report['cost_analysis']['fn_cost_per_case']:,.2f} |
 | Total FP Cost | ${report['cost_analysis']['total_fp_cost']:,.2f} |
 | Total FN Cost | ${report['cost_analysis']['total_fn_cost']:,.2f} |
 | **Total Cost** | **${report['cost_analysis']['total_cost']:,.2f}** |
@@ -387,15 +444,18 @@ class FraudDetectionEvaluator:
 
 ## Threshold Analysis
 - **Current Threshold**: {report['threshold_analysis']['current_threshold']:.3f}
+- **Cost-Optimal Threshold**: {report['threshold_analysis']['cost_optimal_threshold']:.3f}
 - **Suggested Action**: {report['threshold_analysis']['suggested_action']}
 
 ---
 
-*Report generated on: {pd.Timestamp.now().strftime("%Y-%m-%d %H:%M:%S")}*
+*Report generated on: {report['timestamp']}*
 """
 
         with open("evaluation/business_report.md", "w") as f:
             f.write(md_report)
+
+        logger.info("✅ Markdown отчет сохранен: evaluation/business_report.md")
 
     def run(self):
         """Основной метод запуска оценки"""
@@ -433,7 +493,6 @@ class FraudDetectionEvaluator:
             "optimal_threshold": threshold_info["optimal_threshold"],
         }
 
-        # ИСПРАВЛЕНИЕ: убрали переменную 'report', оставили только вызов функции
         self.generate_business_report(metrics, threshold_info["optimal_threshold"], model_info, y_true=y_test, y_prob=y_prob)
 
         # Вывод сводки

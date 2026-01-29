@@ -1,0 +1,15 @@
+artifact_uri: /Users/zenecka/Desktop/УрФУ/projects/ML-pipeline/mlruns/739639526118663903/a7dd08b09b8c44948a8b47ad88283d3c/artifacts
+end_time: 1769605896128
+entry_point_name: ''
+experiment_id: '739639526118663903'
+lifecycle_stage: active
+run_id: a7dd08b09b8c44948a8b47ad88283d3c
+run_name: catboost_undersampling
+run_uuid: a7dd08b09b8c44948a8b47ad88283d3c
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1769605894459
+status: 3
+tags: []
+user_id: zenecka

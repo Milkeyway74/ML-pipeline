@@ -1,0 +1,15 @@
+artifact_uri: /Users/zenecka/Desktop/УрФУ/projects/ML-pipeline/mlruns/739639526118663903/de29af17713f4eb098810ee6a8cc5df0/artifacts
+end_time: 1769583647448
+entry_point_name: ''
+experiment_id: '739639526118663903'
+lifecycle_stage: active
+run_id: de29af17713f4eb098810ee6a8cc5df0
+run_name: fraud_detection_experiment
+run_uuid: de29af17713f4eb098810ee6a8cc5df0
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1769541750688
+status: 4
+tags: []
+user_id: zenecka

@@ -1,0 +1,15 @@
+artifact_uri: /Users/zenecka/Desktop/УрФУ/projects/ML-pipeline/mlruns/739639526118663903/39187d2b0a314d6ab819b8c2a0406432/artifacts
+end_time: 1769604876313
+entry_point_name: ''
+experiment_id: '739639526118663903'
+lifecycle_stage: active
+run_id: 39187d2b0a314d6ab819b8c2a0406432
+run_name: catboost_class_weight
+run_uuid: 39187d2b0a314d6ab819b8c2a0406432
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1769604874482
+status: 3
+tags: []
+user_id: zenecka

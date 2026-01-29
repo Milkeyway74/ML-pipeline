@@ -1,0 +1,5 @@
+{
+  "optimal_threshold": 0.20000000000000004,
+  "model_name": "xgboost",
+  "technique": "class_weight"
+}

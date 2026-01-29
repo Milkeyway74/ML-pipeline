@@ -1,0 +1,47 @@
+{
+  "selected_features": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V14",
+    "V16",
+    "V17",
+    "V18",
+    "V21",
+    "V27",
+    "V28",
+    "Time_norm",
+    "Hour_of_day",
+    "Amount_log",
+    "V17_amount",
+    "V14_amount",
+    "V12_amount",
+    "V10_amount",
+    "V16_amount",
+    "V17_squared",
+    "V14_squared",
+    "V12_squared"
+  ],
+  "n_features": 30,
+  "train_shape": [
+    199364,
+    30
+  ],
+  "val_shape": [
+    28481,
+    30
+  ],
+  "test_shape": [
+    56962,
+    30
+  ]
+}

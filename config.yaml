@@ -36,3 +36,14 @@ evaluation:
   cost_matrix:
     fp_cost: 1    # стоимость false positive (ложное обвинение)
     fn_cost: 10   # стоимость false negative (пропущенное мошенничество)
+
+production:
+  best_model: xgboost
+  best_technique: class_weight
+  model_path: models/best_xgboost_class_weight.pkl
+  threshold: models/threshold.json
+  metrics: roc_auc
+  deploy_threshold_roc_auc: 0.95
+  cost_sensitive: true
+  alert_threshold: 0.7
+  human_review_threshold: 0.9

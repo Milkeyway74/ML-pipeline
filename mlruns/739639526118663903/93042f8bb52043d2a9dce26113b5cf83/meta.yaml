@@ -1,0 +1,15 @@
+artifact_uri: /Users/zenecka/Desktop/УрФУ/projects/ML-pipeline/mlruns/739639526118663903/93042f8bb52043d2a9dce26113b5cf83/artifacts
+end_time: 1769605579917
+entry_point_name: ''
+experiment_id: '739639526118663903'
+lifecycle_stage: active
+run_id: 93042f8bb52043d2a9dce26113b5cf83
+run_name: lightgbm_undersampling
+run_uuid: 93042f8bb52043d2a9dce26113b5cf83
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1769605577332
+status: 3
+tags: []
+user_id: zenecka

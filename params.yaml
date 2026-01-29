@@ -8,9 +8,9 @@ imbalance_handling:
   techniques: ["class_weight", "smote", "undersampling"]
   smote:
     k_neighbors: 5
-    sampling_strategy: 0.001
+    sampling_strategy: 0.1
   undersampling:
-    sampling_strategy: 0.001
+    sampling_strategy: 0.01
   class_weight: "balanced"
 
 models_to_train:
@@ -23,15 +23,15 @@ models_to_train:
 hyperparameters:
 
   random_forest:
-    n_estimators: [100, 200, 500]
-    max_depth: [5, 10, 15, null]
+    n_estimators: [50, 100]
+    max_depth: [5, 7, 10]
     min_samples_split: [2, 5, 10]
     min_samples_leaf: [1, 2, 4]
-    class_weight: ["balanced", "balanced_subsample", null]
+    class_weight: ["balanced", "balanced_subsample"]
     criterion: ["gini", "entropy"]
 
   xgboost:
-    n_estimators: [100, 200, 500]
+    n_estimators: [50, 100]
     max_depth: [3, 5, 7]
     learning_rate: [0.01, 0.1, 0.3]
     scale_pos_weight: [1, 10, 50, 100]
@@ -39,25 +39,25 @@ hyperparameters:
     colsample_bytree: [0.6, 0.8, 1.0]
 
   lightgbm:
-    n_estimators: [100, 200, 500]
+    n_estimators: [50, 100]
     max_depth: [3, 5, 7, -1]
     learning_rate: [0.01, 0.1, 0.3]
     scale_pos_weight: [1, 10, 50, 100]
     num_leaves: [31, 63, 127]
-    is_unbalance: [true, false]
+    #is_unbalance: [true, false]
 
   logistic_regression:
     C: [0.001, 0.01, 0.1, 1.0, 10.0]
     penalty: ["l1", "l2"]
     solver: ["liblinear", "saga"]
     class_weight: ["balanced", null]
-    max_iter: [1000, 2000]
+    max_iter: [5000, 10000]
 
   catboost:
-    iterations: [100, 200, 500]
+    iterations: [100, 200]
     depth: [4, 6, 8]
     learning_rate: [0.01, 0.1, 0.3]
-    scale_pos_weight: [1, 10, 50, 100]
+    #scale_pos_weight: [1, 10, 50, 100]
     l2_leaf_reg: [1, 3, 5, 7]
     auto_class_weights: ["None", "Balanced", "SqrtBalanced"]
 
@@ -65,7 +65,7 @@ hyperparameters:
 grid_search:
   scoring: "roc_auc"  # Или "average_precision", "f1"
   refit: "roc_auc"
-  cv: 5
+  cv: 3
   n_jobs: -1
   verbose: 1
   return_train_score: true
